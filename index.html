@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catatan Pengeluaran Harian</title>
+    <style>
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --text: #1f2937;
+            --text-light: #6b7280;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding-bottom: 50px;
+        }
+
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        /* Card Styles */
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: var(--text);
+            border-bottom: 2px solid var(--bg);
+            padding-bottom: 0.5rem;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        textarea,
+        input[type="month"] {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        /* Tombol Upload Foto bergaya modern */
+        .file-upload {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+        
+        .file-upload input[type="file"] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .upload-btn {
+            background-color: #e5e7eb;
+            color: var(--text);
+            padding: 1rem;
+            text-align: center;
+            border-radius: 8px;
+            border: 2px dashed #9ca3af;
+            font-weight: 600;
+        }
+
+        #imagePreview {
+            margin-top: 10px;
+            max-width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+            display: none;
+        }
+
+        button.submit-btn {
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button.submit-btn:hover {
+            background-color: var(--primary-dark);
+        }
+
+        /* Recap Styles */
+        .recap-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #ecfdf5;
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid #a7f3d0;
+            margin-top: 1rem;
+        }
+
+        .recap-total {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-dark);
+        }
+
+        /* List Styles */
+        .expense-item {
+            display: flex;
+            gap: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .expense-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .expense-img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            background-color: #e5e7eb;
+        }
+
+        .expense-details h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .expense-price {
+            color: var(--primary-dark);
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .expense-desc {
+            color: var(--text-light);
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+        }
+        
+        .expense-date {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Pengeluaran Harian</h1>
+    </header>
+
+    <div class="container">
+        
+        <!-- BAGIAN REKAP BULANAN -->
+        <div class="card">
+            <h2>Rekap Bulanan</h2>
+            <div class="form-group">
+                <input type="month" id="recapMonth" value="2023-10">
+            </div>
+            <div class="recap-box">
+                <div>Total Pengeluaran:</div>
+                <div class="recap-total" id="totalAmount">Rp 0</div>
+            </div>
+        </div>
+
+        <!-- BAGIAN INPUT PENGELUARAN BARU -->
+        <div class="card">
+            <h2>Tambah Pengeluaran Baru</h2>
+            <form id="expenseForm">
+                
+                <div class="form-group">
+                    <label>Foto Produk</label>
+                    <div class="file-upload">
+                        <div class="upload-btn">📸 Ambil Foto / Pilih Gambar</div>
+                        <!-- Atribut capture="environment" akan membuka kamera belakang di HP -->
+                        <input type="file" id="productImage" accept="image/*" capture="environment" required>
+                    </div>
+                    <img id="imagePreview" alt="Preview Foto">
+                </div>
+
+                <div class="form-group">
+                    <label>Nama Produk</label>
+                    <input type="text" id="productName" placeholder="Contoh: Makan Siang Nasi Padang" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Harga (Rp)</label>
+                    <input type="number" id="productPrice" placeholder="Contoh: 25000" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Keterangan</label>
+                    <textarea id="productDesc" rows="3" placeholder="Tambahkan catatan jika perlu..."></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn">Simpan Pengeluaran</button>
+            </form>
+        </div>
+
+        <!-- BAGIAN DAFTAR PENGELUARAN -->
+        <div class="card">
+            <h2>Daftar Pengeluaran</h2>
+            <div id="expenseList">
+                <!-- Data akan muncul di sini via JavaScript -->
+                <p style="text-align: center; color: gray; font-size: 0.9rem;" id="emptyState">Belum ada data pengeluaran.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- 1. FITUR PREVIEW FOTO ---
+        const imageInput = document.getElementById('productImage');
+        const imagePreview = document.getElementById('imagePreview');
+        let currentImageUrl = '';
+
+        imageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    imagePreview.src = event.target.result;
+                    imagePreview.style.display = 'block';
+                    currentImageUrl = event.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // --- 2. FITUR SIMPAN DATA (Simulasi) ---
+        const form = document.getElementById('expenseForm');
+        const expenseList = document.getElementById('expenseList');
+        const emptyState = document.getElementById('emptyState');
+        const totalAmountDisplay = document.getElementById('totalAmount');
+        
+        let totalPengeluaran = 0;
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault(); // Mencegah halaman reload
+
+            // Ambil nilai dari form
+            const name = document.getElementById('productName').value;
+            const price = parseInt(document.getElementById('productPrice').value);
+            const desc = document.getElementById('productDesc').value;
+            const date = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+            // Format Harga ke Rupiah
+            const formattedPrice = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(price);
+
+            // Hilangkan tulisan "Belum ada data"
+            if(emptyState) emptyState.style.display = 'none';
+
+            // Buat elemen HTML untuk daftar baru
+            const newItem = document.createElement('div');
+            newItem.className = 'expense-item';
+            
+            newItem.innerHTML = `
+                <img src="${currentImageUrl || 'https://via.placeholder.com/80?text=No+Image'}" alt="Foto" class="expense-img">
+                <div class="expense-details">
+                    <h3>${name}</h3>
+                    <div class="expense-price">${formattedPrice}</div>
+                    <div class="expense-desc">${desc}</div>
+                    <div class="expense-date">${date}</div>
+                </div>
+            `;
+
+            // Tambahkan ke daftar paling atas
+            expenseList.prepend(newItem);
+
+            // Update Total Rekap
+            totalPengeluaran += price;
+            totalAmountDisplay.textContent = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(totalPengeluaran);
+
+            // Reset Form
+            form.reset();
+            imagePreview.style.display = 'none';
+            currentImageUrl = '';
+        });
+
+        // Set input bulan rekap ke bulan saat ini
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        document.getElementById('recapMonth').value = `${yyyy}-${mm}`;
+    </script>
+</body>
+</html>
